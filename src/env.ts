@@ -208,6 +208,12 @@ export interface Env {
   OWNER_TELEGRAM_CHAT_ID?: string;  // for handoff notifications (default channel)
   // CRM propio (member/crm-app.local.ts): llave con la que se firman las sesiones. Sin ella el CRM no abre (503). Secreto de Worker, ≥ 16 caracteres.
   CRM_SESSION_SECRET?: string;
+  // Zoho CRM (member/crm-zohoapi.local.ts): app «Self Client» de api-console.zoho.com. Secretos de Worker; sin Client ID/Secret no hay conexión.
+  ZOHO_CLIENT_ID?: string;
+  ZOHO_CLIENT_SECRET?: string;
+  ZOHO_REFRESH_TOKEN?: string;   // opcional: se puede conectar desde la página Zoho del CRM
+  ZOHO_ACCOUNTS_URL?: string;    // p. ej. https://accounts.zoho.com (cambia por región)
+  ZOHO_API_URL?: string;         // p. ej. https://www.zohoapis.com
   EQUIPO_TELEGRAM_CHAT_ID?: string; // la empresa: aviso a el equipo (equipo comercial) por Telegram
   EQUIPO_EMAIL?: string;            // la empresa: aviso a el equipo por correo (Resend)
   PROMPT_CACHE_TTL?: string;       // "1h" = el prompt grande dura 1 h en caché de Anthropic (default "5m")

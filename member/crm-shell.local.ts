@@ -16,7 +16,7 @@ const esc = (v: string | null | undefined): string =>
 /** Marcador que cada ruta reemplaza con el usuario que tiene la sesión (sin tocar el env compartido). */
 export const MARCA_USUARIO = "<!--CRM_USUARIO-->";
 
-export type Seccion = "leads" | "gastos" | "auditoria" | "poragendar" | "humano" | "plan" | "embudo" | "instrucciones" | "pruebas" | "pipeline" | "calendario" | "agendar" | "informes" | "recomendaciones" | "usuarios";
+export type Seccion = "leads" | "gastos" | "auditoria" | "poragendar" | "humano" | "plan" | "embudo" | "instrucciones" | "pruebas" | "pipeline" | "calendario" | "agendar" | "informes" | "recomendaciones" | "usuarios" | "zoho";
 
 const ESTILO_BASE = `<style>
   :root{
@@ -104,6 +104,7 @@ const ITEMS: Array<{ id: Seccion; href: string; icono: string; texto: string; so
   { id: "pruebas", href: `${BASE}/pruebas`, icono: "🧪", texto: "Probar el bot", soloAdmin: true },
   { id: "recomendaciones", href: `${BASE}/recomendaciones`, icono: "🧠", texto: "Recomendaciones" },
   { id: "gastos", href: `${BASE}/gastos`, icono: "💸", texto: "Gastos del bot" },
+  { id: "zoho", href: `${BASE}/zoho`, icono: "🔗", texto: "Conexión con Zoho", soloAdmin: true },
   { id: "usuarios", href: `${BASE}/usuarios`, icono: "🔑", texto: "Usuarios", soloAdmin: true },
 ];
 
@@ -123,6 +124,7 @@ const TITULOS: Record<Seccion, string> = {
   gastos: "Gastos del bot",
   auditoria: "Auditoría del bot",
   usuarios: "Usuarios",
+  zoho: "Conexión con Zoho",
 };
 
 export function crmLayout(opts: { title: string; activa: Seccion; body: string; env?: Env }): string {

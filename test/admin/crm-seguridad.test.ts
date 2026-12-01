@@ -30,7 +30,7 @@ beforeEach(async () => {
 });
 
 const PAGINAS = ["/crm", "/crm/export.xlsx", "/crm/c/zernio%3A34600000011", "/crm/c/zernio%3A34600000011/ficha.xlsx", "/crm/calendario", "/crm/agendar", "/crm/auditoria", "/crm/informes", "/crm/informes.xlsx", "/crm/plan", "/crm/embudo", "/crm/por-agendar", "/crm/por-agendar.xlsx", "/crm/esperando-humano", "/crm/gastos", "/crm/instrucciones", "/crm/pruebas", "/crm/recomendaciones", "/crm/usuarios", "/crm/pipeline", "/crm/llamada/x"];
-const ACCIONES = ["/crm/agendar", "/crm/gastos", "/crm/pruebas/correr", "/crm/instrucciones/restaurar", "/crm/usuarios", "/crm/etapa", "/crm/observacion", "/crm/auditoria/resolver", "/crm/auditoria/aplicar", "/crm/recomendaciones/generar", "/crm/c/x/nota", "/crm/c/x/telefono", "/crm/c/x/analizar", "/crm/por-agendar/clasificar", "/crm/esperando-humano/hecho"];
+const ACCIONES = ["/crm/agendar", "/crm/gastos", "/crm/pruebas/correr", "/crm/instrucciones/restaurar", "/crm/zoho/conectar", "/crm/usuarios", "/crm/etapa", "/crm/observacion", "/crm/auditoria/resolver", "/crm/auditoria/aplicar", "/crm/recomendaciones/generar", "/crm/c/x/nota", "/crm/c/x/telefono", "/crm/c/x/analizar", "/crm/por-agendar/clasificar", "/crm/esperando-humano/hecho"];
 
 describe("sin sesión no se ve ni se hace nada", () => {
   it("todas las páginas mandan al acceso del CRM", async () => {
@@ -54,7 +54,7 @@ describe("sin sesión no se ve ni se hace nada", () => {
 describe("lo delicado es solo del administrador", () => {
   it("el equipo no puede ver ni usar las instrucciones del bot, las pruebas ni los usuarios", async () => {
     const equipo = await usuario("equipo@ejemplo.com", "equipo");
-    for (const ruta of ["/crm/instrucciones", "/crm/pruebas", "/crm/usuarios"]) expect((await pedir(ruta, {}, equipo)).status, ruta).toBe(403);
+    for (const ruta of ["/crm/instrucciones", "/crm/pruebas", "/crm/usuarios", "/crm/zoho"]) expect((await pedir(ruta, {}, equipo)).status, ruta).toBe(403);
     for (const ruta of ["/crm/pruebas/correr", "/crm/instrucciones/restaurar", "/crm/usuarios", "/crm/auditoria/aplicar"]) expect((await pedir(ruta, form({ id: "1" }), equipo)).status, ruta).toBe(403);
     // y ni siquiera ve esos enlaces en el menú
     const menu = await (await pedir("/crm", {}, equipo)).text();
@@ -64,14 +64,14 @@ describe("lo delicado es solo del administrador", () => {
 
   it("el administrador sí las ve", async () => {
     const admin = await usuario("admin@ejemplo.com", "admin");
-    for (const ruta of ["/crm/instrucciones", "/crm/pruebas", "/crm/usuarios"]) expect((await pedir(ruta, {}, admin)).status, ruta).toBe(200);
+    for (const ruta of ["/crm/instrucciones", "/crm/pruebas", "/crm/usuarios", "/crm/zoho"]) expect((await pedir(ruta, {}, admin)).status, ruta).toBe(200);
     const menu = await (await pedir("/crm", {}, admin)).text();
     expect(menu).toContain("Instrucciones del bot");
     expect(menu).toContain("Probar el bot");
   });
 
-  it("las rutas de lo que aún no existe (Zoho, cotizaciones, seguros) no responden", async () => {
+  it("las rutas de lo que aún no existe (seguimientos, cotizaciones, seguros) no responden", async () => {
     const admin = await usuario("admin@ejemplo.com", "admin");
-    for (const ruta of ["/crm/zoho", "/crm/seguimientos", "/crm/cotizaciones", "/crm/oportunidades", "/crm/reactivacion", "/crm/prospeccion", "/crm/modo"]) expect((await pedir(ruta, {}, admin)).status, ruta).toBe(404);
+    for (const ruta of ["/crm/seguimientos", "/crm/cotizaciones", "/crm/oportunidades", "/crm/reactivacion", "/crm/prospeccion", "/crm/modo"]) expect((await pedir(ruta, {}, admin)).status, ruta).toBe(404);
   });
 });

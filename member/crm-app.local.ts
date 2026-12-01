@@ -415,6 +415,20 @@ export function crmApp(): Hono<Vars> {
     return pagina(c, await renderPruebas(c.env, { aviso: "Corriendo las pruebas: recarga esta página en un minuto para ver el resultado." }));
   });
 
+  // Conexión con Zoho (solo lectura por ahora): solo administrador
+  app.get("/zoho", async (c) => {
+    if (!(await soloAdminCtx(c))) return c.text("Solo el administrador puede ver esto.", 403);
+    const { renderZoho } = await import("./crm-zoho.local");
+    return pagina(c, await renderZoho(c.env));
+  });
+  app.post("/zoho/conectar", async (c) => {
+    if (!(await soloAdminCtx(c))) return c.text("Solo el administrador puede hacer esto.", 403);
+    const form = await c.req.formData().catch(() => null);
+    const { conectarConCodigo, renderZoho } = await import("./crm-zoho.local");
+    const r = await conectarConCodigo(c.env, String(form?.get("codigo") ?? ""));
+    return pagina(c, await renderZoho(c.env, r.ok ? { aviso: "Conexión autorizada." } : { error: r.error }));
+  });
+
   // Recorrido del cliente (embudo)
   app.get("/embudo", async (c) => {
     const { renderCrmEmbudo } = await import("./crm-embudo.local");
