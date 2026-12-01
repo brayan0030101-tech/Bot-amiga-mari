@@ -100,3 +100,12 @@ Cambios en el borrador (`member/reglas-del-bot.txt`, ≈ 26.000 caracteres):
 - **Lo que NO se trajo, a propósito**: Seguimientos, Oportunidades, Prospección y Agenda. Llevan reglas del negocio de la otra asesora (ramas de oportunidades propias de su empresa, plazo de un mes en prospección, tope de 25 tareas por día, texto que le habla al modelo como su asistente). Se traen cuando Verónica diga cuáles son las suyas.
 - **Pruebas**: nuevas en `test/admin/crm-zoho.test.ts` (token, dueño, filtros, canje del código sin mostrar la llave, rechazo de un código raro); la prueba de seguridad ahora exige que `/crm/zoho` sea 403 para el equipo.
 - NO verificado: ninguna llamada real a Zoho (solo respuestas simuladas); no se sabe si el Zoho de Verónica tiene la función `enviar_formulario_bot` ni los mismos campos.
+
+
+## 1 de diciembre de 2026 — DESPLIEGUE del código nuevo (pasos 1 a 4), bot SIGUE EN PAUSA
+- Con la orden de Brayan se desplegó `forja-amiga-mari` (versión `ee4fd9ce`). Es la primera vez que lo desplegado incluye guardián de instrucciones, regla de Colombia en Zernio, reintentos, CRM y conexión con Zoho.
+- Secreto `CRM_SESSION_SECRET` puesto (aleatorio, no se mostró ni se guardó en ningún archivo).
+- Comprobado después: `bot_paused = 1` (el bot no contesta a nadie), `/crm/login` abre, `/crm` y `/crm/zoho` sin sesión mandan al login, el webhook de Zernio sigue respondiendo.
+- Región de Zoho: Brayan dice que es la misma que la de la otra asesora; no se pudo leer su valor (no está en el código), así que no se puso `ZOHO_ACCOUNTS_URL`/`ZOHO_API_URL` y se usa la región «com» por defecto. Si la conexión falla por región, se fijan esos dos valores.
+- NO hecho todavía: primera invitación de administrador (falta el correo), secretos `ZOHO_CLIENT_ID` y `ZOHO_CLIENT_SECRET`, autorizar la conexión.
+- NO verificado: el CRM con una sesión real iniciada (solo que exige login).
