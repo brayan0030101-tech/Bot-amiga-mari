@@ -127,3 +127,10 @@ Cambios en el borrador (`member/reglas-del-bot.txt`, ≈ 26.000 caracteres):
 - **Lo que NO se trajo todavía** (dependen de reglas de Verónica): tareas de seguimiento, cambio de estado/transiciones, función `enviar_formulario_bot`, vigilante de dueño, subida automática, reactivación, retomar, recordatorios y seguimientos a clientes.
 - Pruebas: `test/admin/crm-subidas.test.ts` (candado, «ver» sin escribir, piloto, no duplicar, dueño ajeno, Colombia); la prueba de seguridad exige 403 al equipo.
 - NO verificado: ninguna subida real; los nombres de campos de su Zoho (Last_Name, Mobile, Email, Lead_Source, Lead_Status) son los estándar de Zoho y no se comprobaron contra sus campos reales.
+
+
+## 1 de diciembre de 2026 — desplegado el paso 5 (parte 1); Verónica usa los valores de Zoho de la otra asesora (decisión de Brayan)
+- Desplegado `forja-amiga-mari` versión `7b127cb7` (página «Subir a Zoho» y candado de escritura). `/crm/subidas` sin sesión manda al login.
+- Brayan decidió «dejarlo como lo usa la otra asesora» (mismo Zoho). Se guardaron SOLO en la base (ajustes, no en el código): `bot_zoho_fuente = Referidores`, `bot_zoho_estado = En Prospección`, `bot_zoho_campos_extra = {"Se_entero_por_medio_de":"Ref Pro Exterior"}`.
+- `zoho_escritura` NO existe (apagado) y `bot_paused = 1`: no se escribe nada en Zoho y el bot no contesta.
+- NO verificado: que esos valores existan en las listas del Zoho de Verónica (el token había caducado y renovarlo exige el Client Secret, que no puedo leer). Si un valor no existe, Zoho rechaza la creación y no se guarda nada. Tampoco se copiaron las tareas, el «Canal de contacto», la transición «Prospectar» ni el tope de 25 tareas por día.
