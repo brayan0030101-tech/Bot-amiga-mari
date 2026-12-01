@@ -116,3 +116,14 @@ Cambios en el borrador (`member/reglas-del-bot.txt`, ≈ 26.000 caracteres):
 - Comprobado en la base: existe la llave de renovación (`zoho_refresh_nuevo`, valor no leído), hay token de acceso vigente y el dueño de la conexión quedó como «Veronica Rivera» (`zoho_owner_id` guardado). Región «com» por defecto: funcionó.
 - Escritura sigue APAGADA (no existe `zoho_escritura`) y `bot_paused = 1`.
 - NO verificado: lectura de datos reales (candidatos, tareas) ni los permisos de escritura/funciones; la función `enviar_formulario_bot` y los valores Fuente/Canal de su Zoho siguen sin confirmar.
+
+
+## 1 de diciembre de 2026 — paso 5 (parte 1): subir UN cliente a Zoho, a mano y apagado (código y pruebas, SIN desplegar)
+**Qué hay**: pantalla `/crm/subidas` (solo administrador) y `member/crm-zohosubida.local.ts`. Lista las conversaciones con ficha; «Ver qué haría» solo lee Zoho; «Subir» crea el candidato y deja una nota en primera persona (sin la palabra «bot»).
+- **Candado único** en `llamar` (`member/crm-zohoapi.local.ts`): toda escritura a Zoho (crear, actualizar, funciones, transiciones) falla con «La escritura en Zoho está apagada» salvo que el ajuste `zoho_escritura` valga `piloto` o `activo`. Hoy NO existe ese ajuste, así que nada escribe.
+- **Piloto**: con `zoho_escritura = piloto` solo se sube la conversación cuyo id esté en `bot_zoho_ids`. Una por vez; no hay subida automática ni tareas programadas.
+- **Seguridad**: busca antes por correo y teléfono; si ya está en Zoho de otra persona no escribe nada; nunca sube números de Colombia; no sube dos veces la misma conversación (marca `bot_zoho_id`).
+- **Sin inventar el Zoho de Verónica**: la «Fuente» (`bot_zoho_fuente`), el estado inicial (`bot_zoho_estado`) y campos extra (`bot_zoho_campos_extra`, JSON) son ajustes que ella debe decidir; sin la fuente NO sube. No se copiaron los valores de la otra asesora (fuente, «se enteró por», estado «En Prospección», tope de tareas, listas de país/ciudad).
+- **Lo que NO se trajo todavía** (dependen de reglas de Verónica): tareas de seguimiento, cambio de estado/transiciones, función `enviar_formulario_bot`, vigilante de dueño, subida automática, reactivación, retomar, recordatorios y seguimientos a clientes.
+- Pruebas: `test/admin/crm-subidas.test.ts` (candado, «ver» sin escribir, piloto, no duplicar, dueño ajeno, Colombia); la prueba de seguridad exige 403 al equipo.
+- NO verificado: ninguna subida real; los nombres de campos de su Zoho (Last_Name, Mobile, Email, Lead_Source, Lead_Status) son los estándar de Zoho y no se comprobaron contra sus campos reales.

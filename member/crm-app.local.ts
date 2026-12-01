@@ -429,6 +429,23 @@ export function crmApp(): Hono<Vars> {
     return pagina(c, await renderZoho(c.env, r.ok ? { aviso: "Conexión autorizada." } : { error: r.error }));
   });
 
+  // Subir a Zoho (a mano, un cliente a la vez): solo administrador
+  app.get("/subidas", async (c) => {
+    if (!(await soloAdminCtx(c))) return c.text("Solo el administrador puede ver esto.", 403);
+    const { renderSubidas } = await import("./crm-subidas.local");
+    return pagina(c, await renderSubidas(c.env));
+  });
+  for (const accion of ["ver", "subir"] as const) {
+    app.post(`/subidas/${accion}`, async (c) => {
+      if (!(await soloAdminCtx(c))) return c.text("Solo el administrador puede hacer esto.", 403);
+      const form = await c.req.formData().catch(() => null);
+      const { renderSubidas, subirCliente, textoResultado } = await import("./crm-subidas.local");
+      const conv = String(form?.get("conv") ?? "");
+      const r = await subirCliente(c.env, conv, { soloVer: accion === "ver" });
+      return pagina(c, await renderSubidas(c.env, { aviso: textoResultado(r) }));
+    });
+  }
+
   // Recorrido del cliente (embudo)
   app.get("/embudo", async (c) => {
     const { renderCrmEmbudo } = await import("./crm-embudo.local");

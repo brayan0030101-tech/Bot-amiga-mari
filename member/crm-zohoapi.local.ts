@@ -55,7 +55,17 @@ export async function tokenZoho(env: Env, now = Date.now(), f: FetchFn = fetch):
   return j.access_token;
 }
 
+/** Interruptor general de escritura: ajuste `zoho_escritura` = apagado | piloto | activo (sin valor = apagado). */
+export type ModoEscritura = "apagado" | "piloto" | "activo";
+export async function modoEscritura(env: Env): Promise<ModoEscritura> {
+  const v = ((await new SettingsRepo(new Db(env.DB)).get("zoho_escritura")) ?? "").trim().toLowerCase();
+  return v === "activo" || v === "piloto" ? v : "apagado";
+}
+
 async function llamar(env: Env, ruta: string, init: RequestInit = {}, f: FetchFn = fetch, now = Date.now()): Promise<unknown> {
+  // Candado único: todo lo que no sea leer (POST/PUT/DELETE, salvo la consulta COQL que es POST pero solo lee) exige el interruptor encendido.
+  const metodo = (init.method ?? "GET").toUpperCase();
+  if (metodo !== "GET" && !ruta.startsWith("/coql") && (await modoEscritura(env)) === "apagado") throw new ZohoError("La escritura en Zoho está apagada.");
   for (let intento = 0; intento < 2; intento++) {
     const token = await tokenZoho(env, now, f);
     const r = await f(`${api(env)}/crm/v6${ruta}`, { ...init, headers: { ...(init.headers as Record<string, string>), Authorization: `Zoho-oauthtoken ${token}`, "Content-Type": "application/json" } });
