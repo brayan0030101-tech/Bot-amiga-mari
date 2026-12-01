@@ -109,3 +109,10 @@ Cambios en el borrador (`member/reglas-del-bot.txt`, ≈ 26.000 caracteres):
 - Región de Zoho: Brayan dice que es la misma que la de la otra asesora; no se pudo leer su valor (no está en el código), así que no se puso `ZOHO_ACCOUNTS_URL`/`ZOHO_API_URL` y se usa la región «com» por defecto. Si la conexión falla por región, se fijan esos dos valores.
 - NO hecho todavía: primera invitación de administrador (falta el correo), secretos `ZOHO_CLIENT_ID` y `ZOHO_CLIENT_SECRET`, autorizar la conexión.
 - NO verificado: el CRM con una sesión real iniciada (solo que exige login).
+
+
+## 1 de diciembre de 2026 — Zoho de Verónica CONECTADO (solo lectura)
+- Secretos `ZOHO_CLIENT_ID` y `ZOHO_CLIENT_SECRET` puestos por Brayan en Cloudflare (no pasaron por el chat). Código de un solo uso canjeado desde `/crm/zoho`.
+- Comprobado en la base: existe la llave de renovación (`zoho_refresh_nuevo`, valor no leído), hay token de acceso vigente y el dueño de la conexión quedó como «Veronica Rivera» (`zoho_owner_id` guardado). Región «com» por defecto: funcionó.
+- Escritura sigue APAGADA (no existe `zoho_escritura`) y `bot_paused = 1`.
+- NO verificado: lectura de datos reales (candidatos, tareas) ni los permisos de escritura/funciones; la función `enviar_formulario_bot` y los valores Fuente/Canal de su Zoho siguen sin confirmar.
