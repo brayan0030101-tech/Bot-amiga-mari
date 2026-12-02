@@ -1,3 +1,4 @@
+import { esConversacionAntigua, contarRespuestasDelBot } from "./lib/clienteAntiguo";
 import { Agent } from "agents";
 import { applyLanguage } from "./idioma";
 import { streamText } from "ai";
@@ -194,7 +195,15 @@ export class SupportAgent extends Agent<Env, SupportAgentState> {
     // sin que el bot se le cruce. Con alguien que escribe por primera vez,
     // el bot sigue funcionando normal. Toggle por si hace falta apagarlo:
     // settings.mute_clientes_antiguos = '0' lo desactiva sin redeploy.
-    const esClienteAntiguo = conv.started_at < antesDeGetOrCreate;
+    // Antigua = existía, el bot nunca le ha contestado y no es una ráfaga reciente (ver src/lib/clienteAntiguo.ts). Antes bastaba con «ya existía»
+    // y por eso el bot contestaba solo el primer mensaje de cada cliente.
+    const existiaAntes = conv.started_at < antesDeGetOrCreate;
+    const esClienteAntiguo = esConversacionAntigua({
+      existiaAntes,
+      startedAt: conv.started_at,
+      ahora: antesDeGetOrCreate,
+      respuestasDelBot: existiaAntes ? await contarRespuestasDelBot(db, conv.id) : 0,
+    });
     // .all() (no .get) a propósito: es el mismo método bulk que ya usa
     // resolveAgentConfig() para leer settings, y el que los tests stubean
     // (stubSettings/SettingsRepo.prototype.all) — .get() pega directo a D1 y

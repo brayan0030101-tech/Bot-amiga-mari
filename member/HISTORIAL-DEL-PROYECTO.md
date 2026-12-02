@@ -134,3 +134,11 @@ Cambios en el borrador (`member/reglas-del-bot.txt`, ≈ 26.000 caracteres):
 - Brayan decidió «dejarlo como lo usa la otra asesora» (mismo Zoho). Se guardaron SOLO en la base (ajustes, no en el código): `bot_zoho_fuente = Referidores`, `bot_zoho_estado = En Prospección`, `bot_zoho_campos_extra = {"Se_entero_por_medio_de":"Ref Pro Exterior"}`.
 - `zoho_escritura` NO existe (apagado) y `bot_paused = 1`: no se escribe nada en Zoho y el bot no contesta.
 - NO verificado: que esos valores existan en las listas del Zoho de Verónica (el token había caducado y renovarlo exige el Client Secret, que no puedo leer). Si un valor no existe, Zoho rechaza la creación y no se guarda nada. Tampoco se copiaron las tareas, el «Canal de contacto», la transición «Prospectar» ni el tope de 25 tareas por día.
+
+
+## 2 de diciembre de 2026 — arreglado: el bot ya no se calla desde el segundo mensaje (código y pruebas, SIN desplegar)
+- **Causa** (hallazgo del paso 3): `src/agent.ts` trataba como «cliente antiguo» a toda conversación que ya existía en la base, y por eso callaba al bot desde el segundo mensaje de cada cliente.
+- **Arreglo** (`src/lib/clienteAntiguo.ts`): una conversación es «antigua» (chat personal previo, el bot se calla) solo si a la vez: ya existía, el bot NUNCA le ha contestado y empezó hace más de 10 minutos (el margen cubre los mensajes en ráfaga mientras el bot espera juntarlos). Si el bot ya contestó, es un cliente en conversación y se atiende.
+- **Consecuencia a tener presente**: las 238 conversaciones que hoy hay en la base nunca recibieron respuesta del bot, así que seguirán silenciadas al reactivarlo (lo deseado para los chats personales). Un cliente que escribió durante la pausa y nunca fue atendido también quedaría callado: Verónica lo atiende a mano. El interruptor `mute_clientes_antiguos = 0` sigue existiendo.
+- Pruebas: `test/clienteAntiguo.test.ts`; suite completa 1.780 pasan. NO verificado: el comportamiento extremo a extremo con un cliente real por Zernio (no hay forma de probarlo sin reactivar el bot).
+- Para la prueba del flujo de «Subir a Zoho» se creó la ficha temporal «Prueba Temporal Borrar» (datos inventados, conversación `zernio:34699900001`); se borra al terminar.
